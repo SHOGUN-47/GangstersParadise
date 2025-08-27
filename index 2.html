@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Gangsters Life — Advanced Prototype</title>
+<style>
+:root{
+  --bg:#06121a; --panel:#0e1a22; --muted:#9fb0bf; --accent:#f1c40f;
+  --green:#2ecc71; --red:#e74c3c; --blue:#3498db; --orange:#e67e22; --purple:#8e44ad;
+  --tile-size: calc((100vw - 48px) / 5);
+}
+html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#041019 0%,#071826 100%);color:#e8f1f8}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.03)}
+h1{margin:0;font-size:18px}
+.small{font-size:12px;color:var(--muted)}
+main{padding:12px}
+.menu{max-width:520px;margin:12px auto;display:flex;flex-direction:column;gap:10px}
+.btn{background:linear-gradient(180deg,#18202a,#0f171b);border:1px solid rgba(255,255,255,0.03);color:#fff;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px}
+.panel{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;margin-bottom:8px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:calc(5 * var(--tile-size));margin:10px auto}
+.tile{height:var(--tile-size);min-height:64px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+.tile .name{font-weight:700;margin-bottom:6px}
+.muted{color:var(--muted);font-size:13px}
+.stat{padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:700;color:var(--muted);margin-right:6px}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin-top:10px;overflow:auto}
+.tab{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:700;cursor:pointer}
+.tab.active{background:linear-gradient(180deg,#192330,#0f1a20);border:1px solid rgba(255,255,255,0.03)}
+.tabcontent{margin-top:10px;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;min-height:140px}
+.owner-Versetti{border:3px solid rgba(46,204,113,0.12)}
+.owner-Grove{border:3px solid rgba(46,204,113,0.12)}
+.owner-Luciano{border:3px solid rgba(231,76,60,0.12)}
+.owner-Corleone{border:3px solid rgba(52,152,219,0.12)}
+.owner-Capone{border:3px solid rgba(230,126,34,0.12)}
+.owner-Ballers{border:3px solid rgba(142,68,173,0.12)}
+.owner-Vagos{border:3px solid rgba(230,126,34,0.12)}
+.owner-LostMC{border:3px solid rgba(231,76,60,0.12)}
+.playerTile{box-shadow:0 0 0 3px rgba(241,196,15,0.12), inset 0 -6px 18px rgba(0,0,0,0.5)}
+footer{padding:10px;text-align:center;color:var(--muted);font-size:12px}
+@media (max-width:700px){:root{--tile-size: calc((100vw - 44px) / 5)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gangsters Life</h1>
+  <div style="margin-left:auto" class="small">Prototype — Mobile Safari</div>
+</header>
+
+<main>
+  <!-- MAIN MENU -->
+  <div id="mainMenu" class="menu panel">
+    <div style="text-align:center">
+      <div style="font-weight:900;font-size:16px">Main Menu</div>
+      <div class="muted">Choose mode or load an existing game</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <button class="btn" onclick="openModePicker()">Play Game</button>
+      <button class="btn" onclick="openLoad()">Load Game</button>
+    </div>
+    <div style="text-align:center" class="muted">Tip: After publishing, use Safari Share → Add to Home Screen</div>
+  </div>
+
+  <!-- MODE PICKER -->
+  <div id="modePicker" class="menu panel" style="display:none">
+    <div style="text-align:center;font-weight:800">Choose Game Mode</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px">
+      <button class="btn" onclick="startMafiaSetup()">Mafia Life (NY)</button>
+      <button class="btn" onclick="startGangSetup()">Gang Life (LA)</button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+      <button class="btn" onclick="backToMain()">Back</button>
+    </div>
+  </div>
+
+  <!-- MAFIA PICKER -->
+  <div id="mafiaPicker" class="menu panel" style="display:none">
+    <div style="text-align:center;font-weight:800">Choose Your Family</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+      <button class="btn" onclick="startGame('Mafia','Versetti')">Versetti</button>
+      <button class="btn" onclick="startGame('Mafia','Luciano')">Luciano</button>
+      <button class="btn" onclick="startGame('Mafia','Corleone')">Corleone</button>
+      <button class="btn" onclick="startGame('Mafia','Capone')">Capone</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn" onclick="backToMode()">Back</button></div>
+  </div>
+
+  <!-- GANG PICKER -->
+  <div id="gangPicker" class="menu panel" style="display:none">
+    <div style="text-align:center;font-weight:800">Gang Life — Play as Grove Street?</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+      <button class="btn" onclick="startGame('Gang','Grove')">Yes — Start Grove Street</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:10px"><button class="btn" onclick="backToMode()">Back</button></div>
+  </div>
+
+  <!-- LOAD -->
+  <div id="loadView" style="display:none;max-width:520px;margin:12px auto">
+    <div class="panel"><strong>Load Game (4 slots)</strong></div>
+    <div id="loadSlots" style="margin-top:8px"></div>
+    <div style="display:flex;justify-content:center;margin-top:8px"><button class="btn" onclick="backToMain()">Back</button></div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" style="display:none;max-width:1024px;margin:8px auto">
+    <div class="panel topbar" style="justify-content:space-between;align-items:center">
+      <div>
+        <strong id="titleMode">Mode</strong><div class="muted" id="subMode"></div>
+      </div>
+      <div style="display:flex;align-items:center">
+        <div class="stat" id="statMoney">$0</div>
+        <div class="stat" id="statRespect">Respect 0</div>
+        <div class="stat" id="statHeat">Heat 0</div>
+        <div class="stat" id="statDay">Day 1</div>
+        <button class="btn" onclick="savePrompt()">Save</button>
+        <button class="btn" onclick="exitToMenu()">Exit</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+      <!-- MAP -->
+      <div class="panel" style="flex:1;min-width:320px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Map — Tap a district</strong>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" onclick="advanceDay()">Advance Day</button>
+            <label class="muted" style="font-size:13px;margin-left:6px"><input type="checkbox" id="autoManageCheck" onchange="toggleAutoManage()"> Auto-Manage Capos</label>
+          </div>
+        </div>
+        <div class="grid" id="mapGrid" style="margin-top:10px"></div>
+      </div>
+
+      <!-- CONTROL PANEL -->
+      <div style="width:360px;min-width:280px">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Control Panel</strong>
+            <div class="muted small" id="playerInfo"></div>
+          </div>
+
+          <div class="tabs" style="margin-top:8px">
+            <div class="tab active" id="tabMapBtn" onclick="switchTab('map')">Map</div>
+            <div class="tab" id="tabCrewBtn" onclick="switchTab('crew')">Crew</div>
+            <div class="tab" id="tabInvBtn" onclick="switchTab('inv')">Inventory</div>
+            <div class="tab" id="tabBMBtn" onclick="switchTab('bm')">Black Market</div>
+            <div class="tab" id="tabActsBtn" onclick="switchTab('acts')">Activities</div>
+            <div class="tab" id="tabRptBtn" onclick="switchTab('rpt')">Reports</div>
+          </div>
+
+          <div class="tabcontent" id="tabContent"></div>
+        </div>
+
+        <div class="panel" style="margin-top:10px">
+          <strong>Activity Log</strong>
+          <div id="log" style="max-height:180px;overflow:auto;margin-top:8px" class="muted"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<footer>Prototype — single-file. Save uses browser localStorage.</footer>
+
+<script>
+/* -----------------------
+   Constants & Data
+   ----------------------- */
+const NY_NAMES = [
+"Harlem","Upper East Side","Upper West Side","Midtown","Chelsea",
+"Greenwich","SoHo","Financial District","Lower East Side","Little Italy",
+"DUMBO","Brooklyn Heights","Williamsburg","Crown Heights","Flatbush",
+"Astoria","Long Island City","Flushing","Jamaica","Forest Hills",
+"South Bronx","Fordham","Riverdale","Hunts Point","Mott Haven",
+"St. George","Tottenville","New Dorp","Great Kills","Mariners Harbor"
+];
+
+const LA_NAMES = [
+"Grove Street","Idlewood","East Los Santos","El Burro Heights","Vinewood",
+"Rodeo","Mulholland","Downtown LS","Commerce","Mirror Park",
+"Del Perro","Vespucci","La Puerta","Cypress Flats","Paleto Bay",
+"Sandy Shores","Palomino Creek","Blueberry","Montgomery","El Corona",
+"Davis","Strawberry","Ganton","Idlewood Heights","Marina",
+"Vinewood Hills","Richman","Little Seoul","Vespucci Beach","San Fierro Dock"
+];
+
+const FAMILIES_MAFIA = ['Versetti','Luciano','Corleone','Capone'];
+const GANGS_LA = ['Grove','Ballers','Vagos','LostMC'];
+
+const WEAPONS = {
+  '9mm': {damage:6, cost:500},
+  'MAC10':{damage:10, cost:1200},
+  'Gerkova':{damage:14, cost:2200},
+  'AK47':{damage:20, cost:3500},
+  'M16':{damage:20, cost:3500},
+  'Sniper':{damage:40, cost:9000}
+};
+const VEHICLES = {
+  'Golf R': {speed:12,respect:6,cost:20000},
+  'RS3': {speed:12,respect:6,cost:20000},
+  'M3': {speed:18,respect:9,cost:35000},
+  'RS4': {speed:18,respect:9,cost:35000},
+  'E63s': {speed:22,respect:12,cost:50000},
+  'RS6': {speed:22,respect:12,cost:50000},
+  'M5': {speed:22,respect:12,cost:50000},
+  'G-Wagon': {speed:10,respect:20,cost:60000},
+  'X5M': {speed:10,respect:20,cost:60000},
+  'Cullinan': {speed:8,respect:30,cost:100000}
+};
+
+/* -----------------------
+   Runtime State
+   ----------------------- */
+let state = {
+  mode: null,         // 'Mafia' or 'Gang'
+  mapCity: null,      // 'NY' or 'LA'
+  playerFaction: null,
+  day:1, money:25000, respect:12, heat:0,
+  autoManageCapos: true,
+  districts: [],    // {id,name,owner,capoId,soldiers,activity,baseValue,heat}
+  members: {},      // id->member object
+  memberList: [],   // array of ids
+  recruits: [],     // daily 5
+  weaponsPool: [],  // purchased, unassigned weapons
+  vehiclesPool: [], // purchased, unassigned vehicles
+  log: []
+};
+
+/* -----------------------
+   Utility
+   ----------------------- */
+function uid(prefix='id'){return prefix + Math.random().toString(36).slice(2,9);}
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function pushLog(text){ const ts = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); state.log.push(`${ts} • ${text}`); refreshLog(); }
+function saveStateToSlot(slot){ localStorage.setItem('GL_save'+slot, JSON.stringify(state)); pushLog(`Saved to slot ${slot}`); alert('Saved to slot '+slot); }
+function loadStateFromSlot(slot){ const d = localStorage.getItem('GL_save'+slot); if(!d){ alert('Empty slot'); return false;} state = JSON.parse(d); pushLog(`Loaded slot ${slot}`); openGameScreen(); return true; }
+
+/* -----------------------
+   Navigation UI
+   ----------------------- */
+function openModePicker(){ hide('mainMenu'); show('modePicker'); }
+function backToMain(){ hide('modePicker'); hide('mafiaPicker'); hide('gangPicker'); hide('loadView'); show('mainMenu'); }
+function backToMode(){ hide('mafiaPicker'); hide('gangPicker'); show('modePicker'); }
+function startMafiaSetup(){ hide('modePicker'); show('mafiaPicker'); }
+function startGangSetup(){ hide('modePicker'); show('gangPicker'); }
+function openLoad(){ hide('mainMenu'); renderLoadSlots(); show('loadView'); }
+
+/* -----------------------
+   Start game
+   ----------------------- */
+function startGame(mode,faction){
+  // reset state
+  state = {mode: mode, mapCity: (mode==='Mafia'?'NY':'LA'), playerFaction: faction, day:1, money:25000, respect:12, heat:0, autoManageCapos:true, districts:[], members:{}, memberList:[], recruits:[], weaponsPool:[], vehiclesPool:[], log:[] };
+  // build districts
+  const names = state.mapCity==='NY' ? NY_NAMES : LA_NAMES;
+  for(let i=0;i<30;i++){
+    state.districts.push({id:i,name:names[i]||('District '+(i+1)),owner:null,capoId:null,soldiers:0,activity:'Idle',baseValue:200+rand(-50,200),heat:rand(0,6)});
+  }
+  // assign starting 3 districts to each faction in corners
+  const factions = (mode==='Mafia') ? FAMILIES_MAFIA.slice() : GANGS_LA.slice();
+  // ensure player's faction in list: if not, put it first
+  if(!factions.includes(faction)) factions[0]=faction;
+  assignCornersToFactions(factions, faction);
+  // create starting crews
+  createStartingCrews(factions);
+  generateRecruits();
+  pushLog(`New game: ${mode} as ${faction} on ${state.mapCity}`);
+  openGameScreen();
+}
+
+/* corners mapping - ensures each faction gets three tiles in different corners */
+function assignCornersToFactions(factions, player){
+  // corners indices selection to approximate corners on 5x6 grid:
+  // top-left cluster [0,1,5], top-right [4,3,9], bottom-left [20,21,25], bottom-right [29,28,24]
+  const corners = [[0,1,5],[4,3,9],[20,21,25],[29,28,24]];
+  for(let i=0;i<factions.length;i++){
+    const fac = factions[i];
+    corners[i].forEach(idx=> { if(state.districts[idx]) state.districts[idx].owner = fac; });
+  }
+}
+
+/* create starting members for each faction */
+function createStartingCrews(factions){
+  factions.forEach(f=>{
+    // boss
+    const bossId = uid('m');
+    state.members[bossId] = {id:bossId,name:`${f} Boss`,rank:'Boss',faction:f,combat:rand(8,12),stealth:rand(4,8),charisma:rand(7,11),weapon:null,vehicle:(f===state.playerFaction && state.mode==='Mafia'?'Cullinan':null),loyalty:100,assignedDistrict:null};
+    state.memberList.push(bossId);
+    // underboss & consigliere
+    ['Underboss','Consigliere'].forEach(title=>{
+      const id=uid('m'); state.members[id]={id,name:`${title} ${f}`,rank:title,faction:f,combat:rand(5,9),stealth:rand(3,8),charisma:rand(6,9),weapon:null,vehicle:null,loyalty:90,assignedDistrict:null}; state.memberList.push(id);
+    });
+    // 3 capos
+    for(let i=0;i<3;i++){ const id=uid('m'); state.members[id]={id,name:`${f} Capo ${i+1}`,rank:'Capo',faction:f,combat:rand(5,9),stealth:rand(2,7),charisma:rand(4,8),weapon:null,vehicle:null,loyalty:90,assignedDistrict:null}; state.memberList.push(id); }
+    // soldiers
+    for(let s=0;s<12;s++){ const id=uid('m'); state.members[id]={id,name:`${f} Sol${s+1}`,rank:'Soldier',faction:f,combat:rand(2,6),stealth:rand(1,5),charisma:rand(1,4),weapon:null,vehicle:null,loyalty:80,assignedDistrict:null}; state.memberList.push(id); }
+  });
+}
+
+/* generate recruits */
+function generateRecruits(){
+  state.recruits = [];
+  for(let i=0;i<5;i++) state.recruits.push({id:uid('r'),name:`Rec${rand(100,999)}`,combat:rand(1,6),stealth:rand(1,6),charisma:rand(1,6)});
+}
+
+/* -----------------------
+   Render / UI helpers
+   ----------------------- */
+function openGameScreen(){
+  hide('mainMenu'); hide('modePicker'); hide('mafiaPicker'); hide('gangPicker'); hide('loadView');
+  show('gameScreen');
+  document.getElementById('titleMode').innerText = `${state.mode} — ${state.playerFaction} (${state.mapCity})`;
+  document.getElementById('subMode').innerText = `Play as ${state.playerFaction}`;
+  refreshAll();
+}
+
+function refreshAll(){
+  document.getElementById('statMoney').innerText = `$${state.money}`;
+  document.getElementById('statRespect').innerText = `Respect ${state.respect}`;
+  document.getElementById('statHeat').innerText = `Heat ${state.heat}`;
+  document.getElementById('statDay').innerText = `Day ${state.day}`;
+  document.getElementById('playerInfo').innerText = `${state.playerFaction}`;
+  refreshMap(); renderTab(); refreshLog();
+}
+
+function refreshMap(){
+  const grid = document.getElementById('mapGrid'); grid.innerHTML='';
+  state.districts.forEach(d=>{
+    const el = document.createElement('div'); el.className='tile';
+    if(d.owner) el.classList.add(`owner-${d.owner.replace(/\s/g,'')}`);
+    if(d.owner === state.playerFaction) el.classList.add('playerTile');
+    el.innerHTML = `<div class="name">${d.name}</div><div class="muted">${d.activity}</div><div style="font-size:12px;margin-top:6px">${d.soldiers} soldiers</div>`;
+    el.onclick = ()=>openDistrictMenu(d.id);
+    grid.appendChild(el);
+  });
+}
+
+/* open district modal via prompt for simplicity */
+function openDistrictMenu(id){
+  const d = state.districts[id];
+  let caponame = d.capoId ? state.members[d.capoId].name : 'None';
+  const choice = prompt(`District: ${d.name}\nOwner: ${d.owner || 'Neutral'}\nCapo: ${caponame}\nSoldiers: ${d.soldiers}\nActivity: ${d.activity}\n\nActions:\n1 Assign Capo\n2 Assign Soldiers (+)\n3 Set Activity (Sell Drugs/Protect/Idle/Heist)\n4 Attack District\n5 View Info\nEnter 1-5`);
+  if(!choice) return;
+  if(choice==='1') assignCapoToDistrict(id);
+  else if(choice==='2') assignSoldiersToDistrict(id);
+  else if(choice==='3') setActivityForDistrict(id);
+  else if(choice==='4') attemptAttack(id);
+  else alert(`Info:\nBase value: ${d.baseValue}\nHeat: ${d.heat}`);
+  refreshAll();
+}
+
+/* -----------------------
+   District management
+   ----------------------- */
+function assignCapoToDistrict(did){
+  const capos = state.memberList.map(i=>state.members[i]).filter(m=>m.rank==='Capo' && m.faction===state.playerFaction);
+  if(capos.length===0){ alert('No Capos available'); return; }
+  const names = capos.map((c,i)=>`${i+1}) ${c.name}`).join('\n');
+  const pick = prompt(`Choose Capo:\n${names}\nEnter number`);
+  const idx = parseInt(pick)-1;
+  if(isNaN(idx)||!capos[idx]) return;
+  const capo = capos[idx];
+  // unassign previous
+  state.districts.forEach(d=>{ if(d.capoId===capo.id) { d.capoId=null; capo.assignedDistrict=null; } });
+  state.districts[did].capoId = capo.id;
+  capo.assignedDistrict = did;
+  pushLog(`${capo.name} assigned to ${state.districts[did].name}`);
+}
+
+function assignSoldiersToDistrict(did){
+  const num = prompt('How many soldiers to add to this district? (will be added)');
+  const n = parseInt(num);
+  if(isNaN(n)||n<=0) return;
+  state.districts[did].soldiers = clamp(state.districts[did].soldiers + n, 0, 500);
+  pushLog(`${n} soldiers moved to ${state.districts[did].name}`);
+}
+
+function setActivityForDistrict(did){
+  const act = prompt('Set activity: Sell Drugs / Protect / Idle / Heist','Protect');
+  if(!act) return;
+  state.districts[did].activity = act;
+  pushLog(`Activity for ${state.districts[did].name} set to ${act}`);
+}
+
+/* -----------------------
+   Attack / Combat
+   ----------------------- */
+function computeDistrictDefense(d){
+  // defenders: base soldiers + capo bonus + owner presence + district heat
+  let power = d.soldiers * 3 + Math.floor(d.baseValue/100);
+  if(d.capoId) power += 12 + state.members[d.capoId].combat;
+  // owner boss bonus
+  const ownerBoss = state.memberList.map(id=>state.members[id]).find(m=>m.faction===d.owner && m.rank==='Boss');
+  if(ownerBoss) power += Math.floor(ownerBoss.combat/2);
+  power += Math.floor(d.heat/2);
+  return power;
+}
+
+function computeAttackerPower(faction){
+  // sum of soldiers in faction's districts + weapons/vehicle modifiers
+  let power = 0;
+  state.districts.forEach(d=>{
+    if(d.owner===faction) power += d.soldiers*3 + (d.capoId? 10 + state.members[d.capoId].combat : 0);
+  });
+  // include member gear for this faction
+  Object.values(state.members).forEach(m=>{
+    if(m.faction===faction){
+      power += m.combat;
+      if(m.weapon && WEAPONS[m.weapon]) power += Math.floor(WEAPONS[m.weapon].damage/2);
+      if(m.vehicle && VEHICLES[m.vehicle]) power += Math.floor(VEHICLES[m.vehicle].respect/3);
+    }
+  });
+  // small randomness
+  power += rand(-10,20);
+  return Math.max(1,power);
+}
+
+function attemptAttack(targetId){
+  const target = state.districts[targetId];
+  const defenderPower = computeDistrictDefense(target);
+  // compute attacker power from player's side (use all player's controlled districts as staging)
+  const attackerPower = computeAttackerPower(state.playerFaction);
+  const roll = attackerPower + rand(-20,20);
+  if(roll > defenderPower){
+    // success
+    const prevOwner = target.owner;
+    target.owner = state.playerFaction;
+    // casualties: reduce defenders slightly
+    target.soldiers = Math.max(0, Math.floor(target.soldiers * 0.4));
+    target.capoId = null;
+    state.money += Math.round(target.baseValue * 0.6);
+    state.respect += 6;
+    state.heat += 4;
+    pushLog(`You captured ${target.name} from ${prevOwner || 'neutral'}.`);
+  } else {
+    // fail
+    state.heat += 6;
+    state.respect = Math.max(0,state.respect - 2);
+    // some player casualties simulated by reducing soldiers in player's districts
+    state.districts.forEach(d=>{ if(d.owner===state.playerFaction) d.soldiers = Math.max(0, d.soldiers - rand(0,3)); });
+    pushLog(`Attack on ${target.name} failed. You suffered losses.`);
+  }
+  refreshAll();
+}
+
+/* -----------------------
+   Advance Day: income, wages, AI actions, events
+   ----------------------- */
+function advanceDay(){
+  state.day++;
+  // income from player's districts
+  let income = 0;
+  state.districts.forEach(d=>{
+    if(d.owner===state.playerFaction){
+      if(d.activity.toLowerCase().includes('drugs')) income += Math.round(d.baseValue * 0.9) + d.soldiers*6;
+      else if(d.activity.toLowerCase().includes('protect')) income += Math.round(d.baseValue * 0.45) + d.soldiers*2;
+      else if(d.activity.toLowerCase().includes('heist')) income += Math.round(d.baseValue * 1.8) + d.soldiers*4 - rand(0,500);
+      else income += Math.round(d.baseValue * 0.15);
+    }
+    // heat decay
+    d.heat = clamp(d.heat - rand(0,1),0,100);
+  });
+  state.money += income;
+  pushLog(`Collected $${income} from your districts.`);
+
+  // pay wages
+  let wage = 0;
+  state.memberList.forEach(id=>{ const m = state.members[id]; if(!m) return; if(m.rank==='Boss') wage+=500; else if(m.rank==='Underboss'||m.rank==='Consigliere') wage+=200; else if(m.rank==='Capo') wage+=80; else if(m.rank==='Soldier') wage+=25; else wage+=10; });
+  state.money -= wage;
+  pushLog(`Wages paid: $${wage}.`);
+
+  // recruits
+  generateRecruits();
+  pushLog(`New recruits arrived.`);
+
+  // AI actions for non-player factions
+  runFactionAI();
+
+  // player's Capo auto-manage if enabled
+  if(state.autoManageCapos) playerCapoAutoManage();
+
+  // random events
+  if(rand(0,100) < 10){
+    const pick = state.districts[rand(0, state.districts.length-1)];
+    pick.heat += rand(3,12);
+    state.heat += 2;
+    pushLog(`Police raided ${pick.name}. Heat increased.`);
+  }
+
+  refreshAll();
+}
+
+/* AI for rival factions (intelligent decisions) */
+function runFactionAI(){
+  // collect factions present
+  const factions = Array.from(new Set(state.memberList.map(id=>state.members[id].faction)));
+  factions.forEach(f=>{
+    if(f === state.playerFaction) return; // skip player
+    // measure resources
+    const cash = rand(1000,20000); // we don't model faction cash in depth here; could be added later
+    // list potential target districts (neutral or player)
+    const targets = state.districts.filter(d=> d.owner !== f);
+    // choose weighted action
+    const aiRoll = rand(1,100);
+    if(aiRoll <= 55){
+      // attempt expansion: target weak district
+      const weakTargets = targets.map(t=>({t,score: (t.soldiers*3 + t.heat + Math.floor(t.baseValue/50))})).sort((a,b)=>a.score - b.score);
+      if(weakTargets.length){
+        const chosen = weakTargets[0 + rand(0, Math.min(2,weakTargets.length-1))].t; // prefer weaker ones
+        // simulate attack
+        const power = computeAttackerPower(f);
+        const def = computeDistrictDefense(chosen);
+        if(power + rand(-10,20) > def){
+          const prev = chosen.owner;
+          chosen.owner = f;
+          chosen.capoId = null; chosen.soldiers = Math.max(0, Math.floor(chosen.soldiers*0.5));
+          pushLog(`${f} seized ${chosen.name}${prev?(' from '+prev):''}.`);
+        } else {
+          // failed
+          pushLog(`${f} failed to capture ${chosen.name}.`);
+        }
+      }
+    } else if(aiRoll <= 80){
+      // run rackets in some of their controlled districts
+      const myDistricts = state.districts.filter(d=> d.owner===f);
+      if(myDistricts.length){
+        const d = myDistricts[rand(0,myDistricts.length-1)];
+        // decide activity
+        d.activity = (rand(0,100)<60) ? 'Sell Drugs' : 'Protect';
+        pushLog(`${f} set ${d.name} to ${d.activity}.`);
+      }
+    } else {
+      // recruit/defend
+      const myDistricts = state.districts.filter(d=> d.owner===f);
+      if(myDistricts.length){
+        const d = myDistricts[rand(0,myDistricts.length-1)];
+        d.soldiers += rand(1,4);
+        pushLog(`${f} recruited soldiers in ${d.name}.`);
+      }
+    }
+  });
+}
+
+/* Player Capo auto-manage */
+function playerCapoAutoManage(){
+  // For each capo of player, if no activity set or soldiers low, set sensible defaults
+  const capos = state.memberList.map(i=>state.members[i]).filter(m=>m.faction===state.playerFaction && m.rank==='Capo');
+  capos.forEach(c=>{
+    if(!c.assignedDistrict) return;
+    const d = state.districts[c.assignedDistrict];
+    if(!d) return;
+    // if low soldiers -> request recruitment (we just log)
+    if(d.soldiers < 3) { d.soldiers += rand(1,3); pushLog(`${c.name} recruited ${d.soldiers>=3? 'a few soldiers':'some soldiers'} in ${d.name}`); }
+    // if no activity: choose based on district value
+    if(!d.activity || d.activity==='Idle'){
+      d.activity = (d.baseValue > 300) ? 'Sell Drugs' : 'Protect';
+      pushLog(`${c.name} set activity ${d.activity} in ${d.name}`);
+    }
+  });
+}
+
+/* -----------------------
+   Purchase & Inventory
+   ----------------------- */
+function buyWeapon(name){
+  const cost = WEAPONS[name].cost;
+  if(state.money < cost){ alert('Not enough cash'); return; }
+  state.money -= cost;
+  state.weaponsPool.push(name);
+  pushLog(`Bought weapon ${name} for $${cost}`);
+  refreshAll();
+}
+function buyVehicle(name){
+  const cost = VEHICLES[name].cost;
+  if(state.money < cost){ alert('Not enough cash'); return; }
+  state.money -= cost;
+  state.vehiclesPool.push(name);
+  pushLog(`Bought vehicle ${name} for $${cost}`);
+  refreshAll();
+}
+
+/* assign from pool to member */
+function assignWeaponToMember(memberId){
+  if(!state.weaponsPool.length){ alert('No weapons in inventory'); return; }
+  const choices = state.weaponsPool.map((w,i)=>`${i+1}) ${w}`).join('\n');
+  const pick = prompt(`Choose weapon to assign:\n${choices}\nEnter number`);
+  const idx = parseInt(pick)-1; if(isNaN(idx)||!state.weaponsPool[idx]) return;
+  state.members[memberId].weapon = state.weaponsPool.splice(idx,1)[0];
+  pushLog(`${state.members[memberId].name} equipped with ${state.members[memberId].weapon}`);
+  refreshAll();
+}
+function assignVehicleToMember(memberId){
+  if(!state.vehiclesPool.length){ alert('No vehicles in inventory'); return; }
+  const choices = state.vehiclesPool.map((w,i)=>`${i+1}) ${w}`).join('\n');
+  const pick = prompt(`Choose vehicle to assign:\n${choices}\nEnter number`);
+  const idx = parseInt(pick)-1; if(isNaN(idx)||!state.vehiclesPool[idx]) return;
+  state.members[memberId].vehicle = state.vehiclesPool.splice(idx,1)[0];
+  pushLog(`${state.members[memberId].name} assigned vehicle ${state.members[memberId].vehicle}`);
+  refreshAll();
+}
+
+/* hire a recruit */
+function hireRecruit(index){
+  const r = state.recruits[index];
+  if(!r) return;
+  const cost = 400; if(state.money < cost){ alert('Not enough cash'); return; }
+  state.money -= cost;
+  const id = uid('m'); state.members[id] = {id,name:r.name,rank:'Associate',faction:state.playerFaction,combat:r.combat,stealth:r.stealth,charisma:r.charisma,weapon:null,vehicle:null,loyalty:70,assignedDistrict:null};
+  state.memberList.push(id);
+  state.recruits.splice(index,1);
+  pushLog(`Hired ${r.name} as Associate.`);
+  refreshAll();
+}
+
+/* -----------------------
+   Roster & tab rendering
+   ----------------------- */
+let currentTab = 'map';
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(tab==='map') document.getElementById('tabMapBtn').classList.add('active');
+  if(tab==='crew') document.getElementById('tabCrewBtn').classList.add('active');
+  if(tab==='inv') document.getElementById('tabInvBtn').classList.add('active');
+  if(tab==='bm') document.getElementById('tabBMBtn').classList.add('active');
+  if(tab==='acts') document.getElementById('tabActsBtn').classList.add('active');
+  if(tab==='rpt') document.getElementById('tabRptBtn').classList.add('active');
+  renderTab();
+}
+
+function renderTab(){
+  const c = document.getElementById('tabContent'); c.innerHTML = '';
+  if(currentTab==='map'){
+    c.innerHTML = `<div class="muted">Tap a tile to manage it. Use Advance Day to run AI.</div>`;
+  } else if(currentTab==='crew'){
+    // show roster for player's faction
+    let html = '<div><strong>Your Roster</strong></div>';
+    const members = state.memberList.map(i=>state.members[i]).filter(m=>m && m.faction===state.playerFaction);
+    members.sort((a,b)=> rankSort(a.rank)-rankSort(b.rank));
+    members.forEach(m=>{
+      html += `<div class="row"><div><strong>${m.name}</strong><div class="muted">${m.rank} • C${m.combat} St${m.stealth} Ch${m.charisma} • L${m.loyalty}</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn" onclick="assignWeaponToMember('${m.id}')">W: ${m.weapon||'None'}</button>
+        <button class="btn" onclick="assignVehicleToMember('${m.id}')">V: ${m.vehicle||'None'}</button>
+      </div></div>`;
+    });
+    c.innerHTML = html;
+  } else if(currentTab==='inv'){
+    let html = `<div><strong>Inventory</strong></div><div class="muted">Weapons (unassigned): ${state.weaponsPool.join(', ')||'None'}</div><div class="muted">Vehicles (unassigned): ${state.vehiclesPool.join(', ')||'None'}</div>`;
+    c.innerHTML = html;
+  } else if(currentTab==='bm'){
+    let html = '<div><strong>Black Market & Dealership</strong></div>';
+    for(let w in WEAPONS) html += `<div class="row"><div>${w} (DMG ${WEAPONS[w].damage})</div><div><button class="btn" onclick="buyWeapon('${w}')">Buy $${WEAPONS[w].cost}</button></div></div>`;
+    html += '<div style="height:8px"></div>';
+    for(let v in VEHICLES) html += `<div class="row"><div>${v} (SPD ${VEHICLES[v].speed} • R ${VEHICLES[v].respect})</div><div><button class="btn" onclick="buyVehicle('${v}')">Buy $${VEHICLES[v].cost}</button></div></div>`;
+    c.innerHTML = html;
+  } else if(currentTab==='acts'){
+    let html = '<div><strong>Activities & Recruits</strong></div>';
+    html += '<div class="muted">Click map tiles to set activity or recruit capos to districts.</div>';
+    html += '<hr/>';
+    html += '<div><strong>Available Recruits</strong></div>';
+    state.recruits.forEach((r,i)=> html += `<div class="row"><div>${r.name} C${r.combat} St${r.stealth} Ch${r.charisma}</div><div><button class="btn" onclick="hireRecruit(${i})">Hire $400</button></div></div>`);
+    c.innerHTML = html;
+  } else if(currentTab==='rpt'){
+    let html = '<div><strong>Reports</strong></div><div class="muted">Latest events in the activity log. Use this to review AI decisions and outcomes.</div>';
+    c.innerHTML = html;
+  }
+}
+
+/* helper for rank ordering */
+function rankSort(r){
+  const order = ['Boss','Underboss','Consigliere','Capo','Soldier','Associate'];
+  return order.indexOf(r);
+}
+
+/* -----------------------
+   Save/Load UI
+   ----------------------- */
+function savePrompt(){
+  let slot = prompt('Save to slot 1-4?','1'); slot = parseInt(slot);
+  if(isNaN(slot)||slot<1||slot>4) return;
+  saveStateToSlot(slot);
+}
+function renderLoadSlots(){
+  const container = document.getElementById('loadSlots'); container.innerHTML='';
+  for(let i=1;i<=4;i++){
+    const data = localStorage.getItem('GL_save'+i);
+    const wrapper = document.createElement('div'); wrapper.className='row';
+    wrapper.innerHTML = `<div>Slot ${i} — ${data? 'Saved':'Empty'}</div><div><button class="btn" onclick="loadSlot(${i})">${data? 'Load':'Empty'}</button></div>`;
+    container.appendChild(wrapper);
+  }
+}
+function loadSlot(i){ if(loadStateFromSlot(i)) hide('loadView'); }
+
+/* -----------------------
+   Logs & UI tools
+   ----------------------- */
+function refreshLog(){ const el = document.getElementById('log'); el.innerHTML=''; state.log.slice().reverse().forEach(l=>{ const d=document.createElement('div'); d.className='muted'; d.style.padding='4px 0'; d.innerText = l; el.appendChild(d); });}
+function exitToMenu(){ if(confirm('Return to main menu? Save first if needed.')){ hide('gameScreen'); show('mainMenu'); } }
+function toggleAutoManage(){ state.autoManageCapos = document.getElementById('autoManageCheck').checked; pushLog(`Auto-manage capos ${state.autoManageCapos? 'ON':'OFF'}`); }
+
+/* -----------------------
+   Helpers: show/hide
+   ----------------------- */
+function show(id){ document.getElementById(id).style.display='block'; }
+function hide(id){ document.getElementById(id).style.display='none'; }
+
+/* -----------------------
+   Init: show main menu
+   ----------------------- */
+document.getElementById('mainMenu').style.display='block';
+switchTab('map');
+
+</script>
+</body>
+</html>
